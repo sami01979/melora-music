@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
@@ -59,6 +59,12 @@ export default function Login() {
           Login
         </button>
       </form>
+      <p className="mt-4 text-sm text-neutral-400 text-center">
+        New here?{" "}
+        <Link to="/register" className="text-green-500 hover:underline">
+          Create an account
+        </Link>
+      </p>
     </div>
   );
 }

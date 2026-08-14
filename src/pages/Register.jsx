@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
@@ -8,7 +8,6 @@ export default function Register() {
     username: "",
     email: "",
     password: ""
-   
   });
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -61,15 +60,6 @@ export default function Register() {
           required
           className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
         />
-        <select
-          name="role"
-          value={form.role}
-          onChange={handleChange}
-          className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
-        >
-          <option value="user">Listener</option>
-          <option value="artist">Artist</option>
-        </select>
         <button
           type="submit"
           className="mt-2 rounded-full bg-green-500 py-2 font-semibold text-black hover:bg-green-400"
@@ -77,6 +67,12 @@ export default function Register() {
           Register
         </button>
       </form>
+      <p className="mt-4 text-sm text-neutral-400 text-center">
+        Already have an account?{" "}
+        <Link to="/login" className="text-green-500 hover:underline">
+          Log in
+        </Link>
+      </p>
     </div>
   );
 }
