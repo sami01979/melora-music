@@ -3,11 +3,17 @@ import { Link } from "react-router-dom";
 import api from "../api/axios";
 import Searchbar from "../components/Searchbar";
 import { useAuth } from "../context/AuthContext";
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CloseIcon from '@mui/icons-material/Close';
 
 export default function Home() {
   const [musics, setMusics] = useState([]);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [activeMusic, setActiveMusic] = useState(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const [myAlbums, setMyAlbums] = useState([]);
+  const [sidebarMessage, setSidebarMessage] = useState("");
   const { user } = useAuth();
 
   useEffect(() => {
@@ -17,15 +23,50 @@ export default function Home() {
       .catch((err) => setError(err.response?.data?.message || "Failed to load"));
   }, []);
 
-  async function handleDelete(e, id) {
+  function openMenu(e, music) {
     e.preventDefault();
     e.stopPropagation();
+    setSidebarMessage("");
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuWidth = 176; // w-44
+    let left = rect.left - menuWidth + rect.width;
+    if (left < 8) left = 8;
+    if (left + menuWidth > window.innerWidth - 8) left = window.innerWidth - menuWidth - 8;
+    setMenuPos({ top: rect.bottom + 4, left });
+
+    setActiveMusic(music);
+    api
+      .get("/music/albums")
+      .then((res) => {
+        const owned = (res.data.albums || []).filter((a) => a.createdBy === user?.id);
+        setMyAlbums(owned);
+      })
+      .catch(() => setMyAlbums([]));
+  }
+
+  function closeMenu() {
+    setActiveMusic(null);
+    setSidebarMessage("");
+  }
+
+  async function handleAddToPlaylist(albumId) {
+    try {
+      await api.patch(`/music/album/${albumId}/add-music`, { musics: [activeMusic._id] });
+      setSidebarMessage("Added to playlist");
+    } catch (err) {
+      setSidebarMessage(err.response?.data?.message || "Failed to add");
+    }
+  }
+
+  async function handleDelete() {
     if (!window.confirm("Delete this track?")) return;
     try {
-      await api.delete(`/music/${id}`);
-      setMusics((prev) => prev.filter((m) => m._id !== id));
+      await api.delete(`/music/${activeMusic._id}`);
+      setMusics((prev) => prev.filter((m) => m._id !== activeMusic._id));
+      closeMenu();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to delete");
+      setSidebarMessage(err.response?.data?.message || "Failed to delete");
     }
   }
 
@@ -55,24 +96,23 @@ export default function Home() {
               state={{ musics, index }}
               className="active:opacity-70 transition relative"
             >
-              <div className="flex flex-row gap-3.5">
+              <div className="flex flex-row items-center gap-3.5">
                 <img
-                  src="https://plus.unsplash.com/premium_photo-1786075003787-58e5ab1f83f1?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHw2fHx8ZW58MHx8fHx8"
+                  src={m.coverUrl}
                   alt=""
                   className="h-16 w-18 object-cover rounded-2xl"
                 />
-                <div className="flex items-start flex-col leading-relaxed">
-                  <p className="font-semibold font-manrope text-lg text-black">{m.title}</p>
-                  <p className="text-md font-manrope text-black">{m.artist}</p>
+                <div className="flex items-start flex-col leading-relaxed flex-1 min-w-0">
+                  <p className="font-semibold font-manrope text-lg text-black truncate">{m.title}</p>
+                  <p className="text-md font-manrope text-black truncate">{m.artist}</p>
                 </div>
-                {user?.role === "admin" && (
-                  <button
-                    onClick={(e) => handleDelete(e, m._id)}
-                    className="ml-auto text-red-600 hover:text-red-800 text-sm font-semibold"
-                  >
-                    Delete
-                  </button>
-                )}
+                <button
+                  onClick={(e) => openMenu(e, m)}
+                  className="shrink-0 text-black"
+                  aria-label="More options"
+                >
+                  <MoreVertIcon />
+                </button>
               </div>
             </Link>
           );
@@ -80,6 +120,57 @@ export default function Home() {
       </div>
       <h1>Albums</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2"></div>
+
+      {activeMusic && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={closeMenu}
+          />
+          <div
+            className="fixed z-50 w-44 bg-neutral-900 text-white p-2.5 flex flex-col gap-2.5 shadow-xl text-sm rounded-lg border border-neutral-700"
+            style={{ top: menuPos.top, left: menuPos.left }}
+          >
+            <div className="flex items-center justify-between">
+              <p className="font-semibold truncate text-xs">{activeMusic.title}</p>
+              <button onClick={closeMenu} aria-label="Close">
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+
+            {sidebarMessage && (
+              <p className="text-xs text-green-400">{sidebarMessage}</p>
+            )}
+
+            <div>
+              <p className="mb-1 text-xs text-neutral-400">Add to Playlist</p>
+              <div className="flex flex-col gap-0.5 max-h-40 overflow-y-auto">
+                {myAlbums.length === 0 && (
+                  <p className="text-xs text-neutral-500">No playlists yet</p>
+                )}
+                {myAlbums.map((a) => (
+                  <button
+                    key={a.id ?? a._id}
+                    onClick={() => handleAddToPlaylist(a.id ?? a._id)}
+                    className="text-left rounded-md px-1.5 py-1 hover:bg-neutral-800 text-xs truncate"
+                  >
+                    {a.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {user?.role === "admin" && (
+              <button
+                onClick={handleDelete}
+                className="rounded-full bg-red-600 py-1.5 text-xs font-semibold hover:bg-red-700"
+              >
+                Delete Song
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

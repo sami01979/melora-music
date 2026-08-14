@@ -5,17 +5,20 @@ export default function Upload() {
   const [title, setTitle] = useState("");
   const [artist, setArtist] = useState("");
   const [file, setFile] = useState(null);
+  const [cover, setCover] = useState(null);
   const [message, setMessage] = useState("");
 
   async function handleSubmit(e) {
     e.preventDefault();
     setMessage("");
-    if (!file) return setMessage("Pick a file first");
+    if (!file) return setMessage("Pick a music file first");
+    if (!cover) return setMessage("Pick a cover image first");
 
     const formData = new FormData();
     formData.append("title", title);
     formData.append("artist", artist);
     formData.append("music", file);
+    formData.append("cover", cover);
 
     try {
       const res = await api.post("/music/upload", formData);
@@ -23,6 +26,7 @@ export default function Upload() {
       setTitle("");
       setArtist("");
       setFile(null);
+      setCover(null);
     } catch (err) {
       setMessage(err.response?.data?.message || "Upload failed");
     }
@@ -48,10 +52,19 @@ export default function Upload() {
           required
           className="rounded-md border border-neutral-700 text-black font-manrope px-3 py-2 focus:border-green-500 focus:outline-none"
         />
+        <label className="text-sm font-manrope">Music file</label>
         <input
           type="file"
           accept="audio/*"
           onChange={(e) => setFile(e.target.files[0])}
+          required
+          className="text-sm text-neutral-300 file:mr-3 file:rounded-full file:border-0 file:bg-green-500 file:px-4 file:py-2 file:font-semibold file:text-black"
+        />
+        <label className="text-sm font-manrope">Cover image</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setCover(e.target.files[0])}
           required
           className="text-sm text-neutral-300 file:mr-3 file:rounded-full file:border-0 file:bg-green-500 file:px-4 file:py-2 file:font-semibold file:text-black"
         />

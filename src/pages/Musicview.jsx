@@ -40,9 +40,9 @@ const Musicview = () => {
   const [duration, setDuration] = useState(0)
 
   const title = music?.title || 'Music Name'
-const artist = music?.artist || 'Author name'
+  const artist = music?.artist || 'Author name'
   const src = music?.url
-  const cover = DEFAULT_COVER
+  const cover = music?.coverUrl || DEFAULT_COVER
 
   const hasPrev = musics && index > 0
   const hasNext = musics && index < musics.length - 1

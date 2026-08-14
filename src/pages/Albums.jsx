@@ -15,7 +15,15 @@ export default function Albums() {
 
   return (
     <div className="mx-auto mt-8 max-w-2xl px-4 text-white">
-      <h2 className="mb-6 text-2xl font-bold">Albums</h2>
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Albums</h2>
+        <Link
+          to="/create-album"
+          className="rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
+        >
+          + Create Album
+        </Link>
+      </div>
       {error && <p className="text-red-400">{error}</p>}
       <ul className="flex flex-col gap-2">
         {albums.map((a) => (
@@ -23,7 +31,6 @@ export default function Albums() {
             <Link to={`/albums/${a.id ?? a._id}`} className="font-semibold hover:text-green-400">
               {a.title}
             </Link>
-            <span className="text-neutral-400"> — {a.artist}</span>
           </li>
         ))}
       </ul>

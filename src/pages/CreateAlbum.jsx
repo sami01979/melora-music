@@ -1,20 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 export default function CreateAlbum() {
   const [title, setTitle] = useState("");
-  const [artist, setArtist] = useState("");
-  const [musicIds, setMusicIds] = useState("");
+  const [musics, setMusics] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    api
+      .get("/music/")
+      .then((res) => setMusics(res.data.musics || []))
+      .catch((err) => setError(err.response?.data?.message || "Failed to load songs"));
+  }, []);
+
+  function toggleSong(id) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
+    );
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    const musics = musicIds.split(",").map((id) => id.trim()).filter(Boolean);
+    if (selectedIds.length === 0) {
+      setError("Select at least one song");
+      return;
+    }
     try {
-      await api.post("/music/album", { title, artist, musics });
+      await api.post("/music/album", { title, musics: selectedIds });
       navigate("/albums");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to create album");
@@ -22,7 +38,7 @@ export default function CreateAlbum() {
   }
 
   return (
-    <div className="mx-auto mt-16 max-w-sm px-4 text-white">
+    <div className="mx-auto mt-16 max-w-lg px-4 text-white">
       <h2 className="mb-6 text-2xl font-bold">Create Album</h2>
       {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -33,19 +49,30 @@ export default function CreateAlbum() {
           required
           className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
         />
-        <input
-          placeholder="Artist"
-          value={artist}
-          onChange={(e) => setArtist(e.target.value)}
-          required
-          className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
-        />
-        <input
-          placeholder="Music IDs, comma separated"
-          value={musicIds}
-          onChange={(e) => setMusicIds(e.target.value)}
-          className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
-        />
+
+        <p className="text-sm text-neutral-400 mt-2">Select songs</p>
+        <div className="flex flex-col gap-2 max-h-80 overflow-y-auto rounded-md border border-neutral-700 p-3">
+          {musics.length === 0 && (
+            <p className="text-sm text-neutral-500">No songs available</p>
+          )}
+          {musics.map((m) => (
+            <label
+              key={m._id}
+              className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-neutral-800 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(m._id)}
+                onChange={() => toggleSong(m._id)}
+                className="accent-green-500"
+              />
+              <span className="text-sm">
+                {m.title} <span className="text-neutral-400">— {m.artist}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+
         <button
           type="submit"
           className="mt-2 rounded-full bg-green-500 py-2 font-semibold text-black hover:bg-green-400"
