@@ -1,7 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import IosShareIcon from '@mui/icons-material/IosShare'
+import VolumeUpIcon from '@mui/icons-material/VolumeUp'
+import VolumeDownIcon from '@mui/icons-material/VolumeDown'
+import VolumeMuteIcon from '@mui/icons-material/VolumeMute'
+import VolumeOffIcon from '@mui/icons-material/VolumeOff'
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import ShuffleIcon from '@mui/icons-material/Shuffle'
@@ -38,6 +41,8 @@ const Musicview = () => {
   const [isRepeating, setIsRepeating] = useState(false)
   const [progress, setProgress] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [volume, setVolume] = useState(1)
+  const [showVolume, setShowVolume] = useState(false)
 
   const title = music?.title || 'Music Name'
   const artist = music?.artist || 'Author name'
@@ -50,7 +55,7 @@ const Musicview = () => {
   function goTo(newIndex) {
     navigate(`/music/${musics[newIndex]._id}`, {
       state: { musics, index: newIndex },
-      replace: true, 
+      replace: true,
     })
   }
 
@@ -73,16 +78,22 @@ const Musicview = () => {
     }
   }, [isPlaying])
 
- 
- useEffect(() => {
-  const audio = audioRef.current
-  if (!src || !audio) return
-  setProgress(0)
-  audio.load() 
-  audio.play()
-    .then(() => setIsPlaying(true))
-    .catch(() => setIsPlaying(false)) 
-}, [src])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!src || !audio) return
+    setProgress(0)
+    audio.load()
+    audio.play()
+      .then(() => setIsPlaying(true))
+      .catch(() => setIsPlaying(false))
+  }, [src])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.volume = volume
+  }, [volume])
 
   function handleTimeUpdate() {
     setProgress(audioRef.current.currentTime)
@@ -114,6 +125,16 @@ const Musicview = () => {
     setProgress(newTime)
   }
 
+  function toggleMute() {
+    setVolume((v) => (v === 0 ? 1 : 0))
+  }
+
+  function VolumeIcon() {
+    if (volume === 0) return <VolumeOffIcon className='scale-120' />
+    if (volume < 0.5) return <VolumeMuteIcon className='scale-120' />
+    return <VolumeUpIcon className='scale-120' />
+  }
+
   if (!music) {
     return (
       <div className='h-screen flex items-center justify-center bg-linear-to-b from-blue-200 via-lime-400 to-cyan-500 text-white'>
@@ -137,7 +158,7 @@ const Musicview = () => {
         onEnded={handleEnded}
       />
 
-     
+
       <div className='flex items-center justify-between p-4 mt-7'>
         <button
           onClick={() => navigate(-1)}
@@ -147,15 +168,45 @@ const Musicview = () => {
           <ChevronLeftIcon className='scale-150' />
         </button>
         <p className='font-manrope text-lg tracking-wide opacity-90'>Now Playing</p>
-        <button
-          className='p-2 -m-2 rounded-full active:bg-white/20 transition'
-          aria-label="Share"
-        >
-          <IosShareIcon className='scale-120' />
-        </button>
+        <div className='relative'>
+          <button
+            onClick={() => setShowVolume((v) => !v)}
+            className='p-2 -m-2 rounded-full active:bg-white/20 transition'
+            aria-label="Volume"
+          >
+            <VolumeIcon />
+          </button>
+          {showVolume && (
+            <>
+              <div
+                className='fixed inset-0 z-10'
+                onClick={() => setShowVolume(false)}
+              />
+              <div className='absolute right-0 top-full mt-2 z-20 bg-black/70 backdrop-blur rounded-xl p-3 flex flex-col items-center gap-2 shadow-xl'>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                  className='h-24 w-1.5 accent-white appearance-none rounded-full cursor-pointer'
+                  style={{
+                    writingMode: 'vertical-lr',
+                    direction: 'rtl',
+                    background: `linear-gradient(to top, white ${volume * 100}%, rgba(255,255,255,0.3) ${volume * 100}%)`
+                  }}
+                />
+                <button onClick={toggleMute} aria-label={volume === 0 ? 'Unmute' : 'Mute'}>
+                  <VolumeIcon />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      
+
       <div className='flex items-center justify-center pt-3.5 flex-col px-8 mt-28'>
         <img
           src={cover}
@@ -193,9 +244,8 @@ const Musicview = () => {
             return (
               <div
                 key={i}
-                className={`w-full rounded-full transition-colors ${
-                  played ? 'bg-white' : 'bg-white/30'
-                }`}
+                className={`w-full rounded-full transition-colors ${played ? 'bg-white' : 'bg-white/30'
+                  }`}
                 style={{ height: `${h}px` }}
               />
             )
@@ -210,9 +260,8 @@ const Musicview = () => {
       <div className='flex items-center justify-between px-8 sm:px-10 mt-8'>
         <button
           onClick={() => setIsShuffled((v) => !v)}
-          className={`p-2 rounded-full active:scale-90 transition ${
-            isShuffled ? 'opacity-100' : 'opacity-70'
-          }`}
+          className={`p-2 rounded-full active:scale-90 transition ${isShuffled ? 'opacity-100' : 'opacity-70'
+            }`}
           aria-label="Shuffle"
         >
           <ShuffleIcon className='scale-100 sm:scale-110' />
@@ -250,9 +299,8 @@ const Musicview = () => {
 
         <button
           onClick={() => setIsRepeating((v) => !v)}
-          className={`p-2 rounded-full active:scale-90 transition ${
-            isRepeating ? 'opacity-100' : 'opacity-70'
-          }`}
+          className={`p-2 rounded-full active:scale-90 transition ${isRepeating ? 'opacity-100' : 'opacity-70'
+            }`}
           aria-label="Repeat"
         >
           <RepeatIcon className='scale-100 sm:scale-110' />

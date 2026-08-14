@@ -118,7 +118,6 @@ export default function Home() {
           );
         })}
       </div>
-      <h1>Albums</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2"></div>
 
       {activeMusic && (
