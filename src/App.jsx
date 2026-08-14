@@ -24,7 +24,7 @@ function AppLayout() {
         <Route
           path="/"
           element={
-            <ProtectedRoute roles={["user"]}>
+            <ProtectedRoute roles={["user", "admin"]}>
               <Home />
             </ProtectedRoute>
           }
@@ -32,7 +32,7 @@ function AppLayout() {
         <Route
           path="/upload"
           element={
-            <ProtectedRoute roles={["artist"]}>
+            <ProtectedRoute roles={["admin"]}>
               <Upload />
             </ProtectedRoute>
           }
@@ -40,7 +40,7 @@ function AppLayout() {
         <Route
           path="/albums"
           element={
-            <ProtectedRoute roles={["user", "artist"]}>
+            <ProtectedRoute roles={["user", "admin"]}>
               <Albums />
             </ProtectedRoute>
           }
@@ -48,7 +48,7 @@ function AppLayout() {
         <Route
           path="/albums/:albumid"
           element={
-            <ProtectedRoute roles={["user", "artist"]}>
+            <ProtectedRoute roles={["user", "admin"]}>
               <AlbumDetail />
             </ProtectedRoute>
           }
@@ -56,7 +56,7 @@ function AppLayout() {
         <Route
           path="/create-album"
           element={
-            <ProtectedRoute roles={["user", "artist"]}>
+            <ProtectedRoute roles={["user", "admin"]}>
               <CreateAlbum />
             </ProtectedRoute>
           }
@@ -64,7 +64,7 @@ function AppLayout() {
         <Route
           path="/music/:musicId"
           element={
-            <ProtectedRoute roles={["user", "artist"]}>
+            <ProtectedRoute roles={["user", "admin"]}>
               <Musicview />
             </ProtectedRoute>
           }

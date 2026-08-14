@@ -40,7 +40,7 @@ const Musicview = () => {
   const [duration, setDuration] = useState(0)
 
   const title = music?.title || 'Music Name'
-  const artist = music?.artist?.username || 'Author name'
+const artist = music?.artist || 'Author name'
   const src = music?.url
   const cover = DEFAULT_COVER
 

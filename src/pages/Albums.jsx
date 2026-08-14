@@ -9,7 +9,7 @@ export default function Albums() {
   useEffect(() => {
     api
       .get("/music/albums")
-      .then((res) => setAlbums(res.data.albums))
+      .then((res) => setAlbums(res.data.albums || []))
       .catch((err) => setError(err.response?.data?.message || "Failed to load"));
   }, []);
 
@@ -23,7 +23,7 @@ export default function Albums() {
             <Link to={`/albums/${a.id ?? a._id}`} className="font-semibold hover:text-green-400">
               {a.title}
             </Link>
-            <span className="text-neutral-400"> — {a.artist?.username}</span>
+            <span className="text-neutral-400"> — {a.artist}</span>
           </li>
         ))}
       </ul>

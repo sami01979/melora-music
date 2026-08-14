@@ -3,6 +3,7 @@ import api from "../api/axios";
 
 export default function Upload() {
   const [title, setTitle] = useState("");
+  const [artist, setArtist] = useState("");
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
 
@@ -13,14 +14,14 @@ export default function Upload() {
 
     const formData = new FormData();
     formData.append("title", title);
+    formData.append("artist", artist);
     formData.append("music", file);
 
     try {
-      const res = await api.post("/music/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const res = await api.post("/music/upload", formData);
       setMessage(res.data.message);
       setTitle("");
+      setArtist("");
       setFile(null);
     } catch (err) {
       setMessage(err.response?.data?.message || "Upload failed");
@@ -28,16 +29,24 @@ export default function Upload() {
   }
 
   return (
-    <div className="mx-auto mt-16 max-w-sm px-4 text-white">
-      <h2 className="mb-6 text-2xl font-bold">Upload Music</h2>
-      {message && <p className="mb-4 text-sm text-neutral-300">{message}</p>}
+    <div className=" text-white bg-linear-to-b from-cyan-200 via-olive-600 to-green-800 h-screen">
+      <div className="py-7 px-4 ">
+        <h2 className="mb-6  text-2xl font-bold">Upload Music</h2>
+      {message && <p className="mb-4 text-xl font-manrope font-medium text-green-700">{message}</p>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <input
           placeholder="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
+          className="rounded-md border border-neutral-700 text-black font-manrope px-3 py-2 focus:border-green-500 focus:outline-none"
+        />
+        <input
+          placeholder="Artist"
+          value={artist}
+          onChange={(e) => setArtist(e.target.value)}
+          required
+          className="rounded-md border border-neutral-700 text-black font-manrope px-3 py-2 focus:border-green-500 focus:outline-none"
         />
         <input
           type="file"
@@ -48,11 +57,12 @@ export default function Upload() {
         />
         <button
           type="submit"
-          className="mt-2 rounded-full bg-green-500 py-2 font-semibold text-black hover:bg-green-400"
+          className="mt-2 rounded-full bg-green-500 py-2 font-semibold text-black hover:bg-green-400 active:scale-95 active:bg-green-700"
         >
           Upload
         </button>
       </form>
+      </div>
     </div>
   );
 }

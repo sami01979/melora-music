@@ -7,8 +7,8 @@ export default function Register() {
   const [form, setForm] = useState({
     username: "",
     email: "",
-    password: "",
-    role: "user",
+    password: ""
+   
   });
   const [error, setError] = useState("");
   const navigate = useNavigate();

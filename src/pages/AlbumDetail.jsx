@@ -20,7 +20,7 @@ export default function AlbumDetail() {
   return (
     <div className="mx-auto mt-8 max-w-2xl px-4 text-white">
       <h2 className="text-2xl font-bold">{album.title}</h2>
-      <p className="mb-6 text-neutral-400">By {album.artist?.username}</p>
+      <p className="mb-6 text-neutral-400">By {album.artist}</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {album.musics?.map((m) => (
           <div key={m._id} className="rounded-lg bg-neutral-900 p-4">

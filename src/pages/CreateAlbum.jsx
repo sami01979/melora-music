@@ -4,6 +4,7 @@ import api from "../api/axios";
 
 export default function CreateAlbum() {
   const [title, setTitle] = useState("");
+  const [artist, setArtist] = useState("");
   const [musicIds, setMusicIds] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ export default function CreateAlbum() {
     setError("");
     const musics = musicIds.split(",").map((id) => id.trim()).filter(Boolean);
     try {
-      await api.post("/music/album", { title, musics });
+      await api.post("/music/album", { title, artist, musics });
       navigate("/albums");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to create album");
@@ -29,6 +30,13 @@ export default function CreateAlbum() {
           placeholder="Album title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          required
+          className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
+        />
+        <input
+          placeholder="Artist"
+          value={artist}
+          onChange={(e) => setArtist(e.target.value)}
           required
           className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 focus:border-green-500 focus:outline-none"
         />
