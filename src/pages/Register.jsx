@@ -22,7 +22,7 @@ export default function Register() {
     setError("");
     try {
       const res = await api.post("/auth/register", form);
-      login(res.data.user);
+      login(res.data.user, res.data.token);
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
