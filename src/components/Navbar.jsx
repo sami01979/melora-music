@@ -22,10 +22,6 @@ const Navbar = () => {
                 className='scale-150 text-white cursor-pointer'
                 onClick={() => navigate('/albums')}
             />
-            <SearchIcon
-                className='scale-150 text-white cursor-pointer'
-                onClick={() => navigate('/')}
-            />
             {user?.role === "admin" && (
                 <UploadIcon
                     className='scale-150 text-white cursor-pointer'

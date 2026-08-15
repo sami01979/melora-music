@@ -13,27 +13,39 @@ export default function Albums() {
       .catch((err) => setError(err.response?.data?.message || "Failed to load"));
   }, []);
 
+  const getCoverImage = (album) => album.musics?.[0]?.coverUrl || "/default-album.png";
+
   return (
-    <div className="mx-auto mt-8 max-w-2xl px-4 text-white">
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Albums</h2>
-        <Link
-          to="/create-album"
-          className="rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
-        >
-          + Create Album
-        </Link>
+    <div className="h-screen">
+      <div className="h-full py-4 max-w-2xl px-4 text-white bg-linear-to-b from-green-300 via-cyan-400 to-emerald-500">
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold font-manrope text-black pt-16">Albums</h2>
+          <Link
+            to="/create-album"
+            className="rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
+          >
+            + Create Album
+          </Link>
+        </div>
+        {error && <p className="text-red-400">{error}</p>}
+        <ul className="flex flex-col gap-2">
+          {albums.map((a) => (
+            <li key={a.id ?? a._id} className="rounded-lg px-4 py-3">
+              <Link
+                to={`/albums/${a.id ?? a._id}`}
+                className="flex items-center gap-3 font-semibold text-lg text-black hover:text-green-400"
+              >
+                <img
+                  src={getCoverImage(a)}
+                  alt={a.title}
+                  className="h-12 w-12 rounded object-cover"
+                />
+                {a.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-      {error && <p className="text-red-400">{error}</p>}
-      <ul className="flex flex-col gap-2">
-        {albums.map((a) => (
-          <li key={a.id ?? a._id} className="rounded-lg bg-neutral-900 px-4 py-3">
-            <Link to={`/albums/${a.id ?? a._id}`} className="font-semibold hover:text-green-400">
-              {a.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
