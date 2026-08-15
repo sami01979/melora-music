@@ -71,9 +71,10 @@ export default function AlbumDetail() {
   const availableToAdd = allMusics.filter((m) => !currentIds.includes(m._id));
 
   return (
-    <div className="mx-auto mt-8 max-w-2xl px-4 text-white">
+    <div className="h-screen bg-linear-to-b from-teal-300 via-cyan-400 to-blue-500">
+      <div className="pt-3 max-w-2xl px-4 text-white">
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{album.title}</h2>
+        <h2 className="text-2xl font-bold font-manrope text-black pt-16">{album.title}</h2>
         {canManage && (
           <button
             onClick={handleDeleteAlbum}
@@ -86,7 +87,7 @@ export default function AlbumDetail() {
 
       {error && <p className="mb-4 text-red-400">{error}</p>}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 border-2 border-black p-2 rounded-xl">
         {album.musics?.map((m, index) => (
           <Link
             key={m._id}
@@ -94,20 +95,20 @@ export default function AlbumDetail() {
             state={{ musics: album.musics, index }}
             className="active:opacity-70 transition"
           >
-            <div className="flex flex-row items-center gap-3.5 rounded-lg bg-neutral-900 p-3">
+            <div className="flex flex-row items-center gap-3.5 rounded-lg text-black font-manrope  px-3">
               <img
                 src={m.coverUrl}
                 alt=""
                 className="h-16 w-16 object-cover rounded-2xl shrink-0"
               />
               <div className="flex flex-col leading-relaxed flex-1 min-w-0">
-                <p className="font-semibold truncate">{m.title}</p>
-                <p className="text-sm text-neutral-400 truncate">{m.artist}</p>
+                <p className="font-semibold leading-5">{m.title}</p>
+                <p className="text-sm text-gray-700 truncate">{m.artist}</p>
               </div>
               {canManage && (
                 <button
                   onClick={(e) => handleRemoveSong(e, m._id)}
-                  className="shrink-0 text-xs text-red-500 hover:text-red-400"
+                  className="shrink-0 text-xs bg-red-600 text-white active:scale-95 active:bg-red-800 hover:bg-red-950 rounded-4xl px-3 py-2"
                 >
                   Remove
                 </button>
@@ -128,22 +129,22 @@ export default function AlbumDetail() {
             </button>
           ) : (
             <div className="rounded-md border border-neutral-700 p-3">
-              <p className="mb-2 text-sm text-neutral-400">Pick a song to add</p>
+              <p className="mb-2 text-xl font-medium font-manrope text-black">Pick a song to add</p>
               <div className="flex flex-col gap-2 max-h-60 overflow-y-auto">
                 {availableToAdd.length === 0 && (
-                  <p className="text-sm text-neutral-500">Nothing left to add</p>
+                  <p className="text-md text-black">Nothing left to add</p>
                 )}
                 {availableToAdd.map((m) => (
                   <div
                     key={m._id}
                     className="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-neutral-800"
                   >
-                    <span className="text-sm">
-                      {m.title} <span className="text-neutral-400">— {m.artist}</span>
+                    <span className="text-lg font-manrope text-gray-900">
+                      {m.title} <span className="text-md font-manrope text-gray-700">— {m.artist}</span>
                     </span>
                     <button
                       onClick={() => handleAddSong(m._id)}
-                      className="text-xs text-green-500 hover:text-green-400"
+                      className="text-sm  bg-emerald-500 rounded-4xl px-3 py-1"
                     >
                       Add
                     </button>
@@ -152,7 +153,7 @@ export default function AlbumDetail() {
               </div>
               <button
                 onClick={() => setShowAdd(false)}
-                className="mt-3 text-sm text-neutral-400 hover:text-white"
+                className="mt-3 text-md text-gray-800 font-medium font-manrope bg-amber-200 rounded-4xl px-3 py-2 hover:text-white"
               >
                 Close
               </button>
@@ -160,6 +161,7 @@ export default function AlbumDetail() {
           )}
         </div>
       )}
+    </div>
     </div>
   );
 }

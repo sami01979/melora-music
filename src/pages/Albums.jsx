@@ -30,7 +30,10 @@ export default function Albums() {
         {error && <p className="text-red-400">{error}</p>}
         <ul className="flex flex-col gap-2">
           {albums.map((a) => (
-            <li key={a.id ?? a._id} className="rounded-lg px-4 py-3">
+            <li
+              key={a.id ?? a._id}
+              className="rounded-2xl px-4 py-3 border-2 border-black "
+            >
               <Link
                 to={`/albums/${a.id ?? a._id}`}
                 className="flex items-center gap-3 font-semibold text-lg text-black hover:text-green-400"
@@ -38,7 +41,7 @@ export default function Albums() {
                 <img
                   src={getCoverImage(a)}
                   alt={a.title}
-                  className="h-12 w-12 rounded object-cover"
+                  className="h-16 w-16 rounded-lg object-cover"
                 />
                 {a.title}
               </Link>
