@@ -18,9 +18,15 @@ function AppLayout() {
   const hideNavbar = location.pathname.startsWith("/music/");
 
   return (
-    <div className="flex h-100vh flex-col w-100vw overflow-x-hidden">
+    <div
+      className="flex flex-col overflow-x-hidden"
+      style={{ height: "100dvh" }}
+    >
       {!hideNavbar && <Navbar />}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+      <div
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

@@ -4,3 +4,13 @@
 @theme {
   --font-manrope: "Manrope", sans-serif;
 }
+
+html,
+body {
+  margin: 0;
+  max-width: 100%;
+}
+
+#root {
+  height: 100%;
+}

@@ -87,7 +87,7 @@ export default function Home() {
   });
 
   return (
-    <div className="mx-auto h-full max-w-4xl px-4 pb-20 bg-linear-to-b from-blue-100 via-lime-300 to-purple-500 text-white md:max-w-6xl md:px-10 md:pt-6 lg:max-w-7xl lg:px-16">
+    <div className="mx-auto min-h-full max-w-4xl px-4 pb-20 bg-linear-to-b from-blue-100 via-lime-300 to-purple-500 text-white md:max-w-6xl md:px-10 md:pt-6 lg:max-w-7xl lg:px-16">
       <div className="md:sticky md:top-0 md:z-20 md:bg-linear-to-b md:from-blue-100 md:via-lime-300/95 md:to-transparent md:pb-4 md:backdrop-blur-sm">
         <Searchbar value={search} onChange={(e) => setSearch(e.target.value)} />
         <h2 className="mb-6 text-2xl font-bold font-manrope text-black md:text-3xl">Browse Music</h2>
