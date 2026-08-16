@@ -16,8 +16,8 @@ export default function Albums() {
   const getCoverImage = (album) => album.musics?.[0]?.coverUrl || "/default-album.png";
 
   return (
-    <div className="h-screen">
-      <div className="h-full py-4 max-w-2xl px-4 text-white bg-linear-to-b from-green-300 via-cyan-400 to-emerald-500">
+    <div className="h-screen flex justify-center w-screen">
+      <div className="h-full py-4 w-full px-4 text-white bg-linear-to-b from-green-300 via-cyan-400 to-emerald-500">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold font-manrope text-black pt-16">Albums</h2>
           <Link
@@ -28,20 +28,20 @@ export default function Albums() {
           </Link>
         </div>
         {error && <p className="text-red-400">{error}</p>}
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-2 ">
           {albums.map((a) => (
             <li
               key={a.id ?? a._id}
-              className="rounded-2xl px-4 py-3 border-2 border-black "
+              className="rounded-2xl px-8 py-3 border-2 border-black hover:scale-105 "
             >
               <Link
                 to={`/albums/${a.id ?? a._id}`}
-                className="flex items-center gap-3 font-semibold text-lg text-black hover:text-green-400"
+                className="flex items-center gap-3 font-semibold text-lg text-black"
               >
                 <img
                   src={getCoverImage(a)}
                   alt={a.title}
-                  className="h-16 w-16 rounded-lg object-cover"
+                  className="h-16 w-16 rounded-lg object-cover "
                 />
                 {a.title}
               </Link>

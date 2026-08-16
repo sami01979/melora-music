@@ -38,7 +38,7 @@ export default function CreateAlbum() {
   }
 
   return (
-    <div className="h-screen bg-linear-to-b from-fuchsia-300 via-indigo-500 to-sky-600">
+    <div className="h-screen flex justify-center bg-linear-to-b from-fuchsia-300 via-indigo-500 to-sky-600">
       <div className="pt-6 max-w-lg px-4 text-white">
       <h2 className="mb-6 text-2xl font-bold font-manrope text-black">Create Album</h2>
       {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
