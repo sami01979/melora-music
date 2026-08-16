@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 import Searchbar from "../components/Searchbar";
 import { useAuth } from "../context/AuthContext";
+import { usePlayer } from "../context/PlayerContext";
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -15,6 +16,7 @@ export default function Home() {
   const [myAlbums, setMyAlbums] = useState([]);
   const [sidebarMessage, setSidebarMessage] = useState("");
   const { user } = useAuth();
+  const { playTrack, music: currentMusic } = usePlayer();
 
   useEffect(() => {
     api
@@ -29,7 +31,7 @@ export default function Home() {
     setSidebarMessage("");
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const menuWidth = 176; // w-44
+    const menuWidth = 176;
     let left = rect.left - menuWidth + rect.width;
     if (left < 8) left = 8;
     if (left + menuWidth > window.innerWidth - 8) left = window.innerWidth - menuWidth - 8;
@@ -70,6 +72,12 @@ export default function Home() {
     }
   }
 
+  const indexById = useMemo(() => {
+    const map = new Map();
+    musics.forEach((m, i) => map.set(m._id, i));
+    return map;
+  }, [musics]);
+
   const filteredMusics = musics.filter((m) => {
     const q = search.toLowerCase();
     return (
@@ -79,7 +87,7 @@ export default function Home() {
   });
 
   return (
-    <div className="mx-auto h-screen max-w-4xl px-4 bg-linear-to-b from-blue-100 via-lime-300 to-purple-500 text-white overflow-x-auto">
+    <div className="mx-auto h-full max-w-4xl px-4 pb-20 bg-linear-to-b from-blue-100 via-lime-300 to-purple-500 text-white">
       <Searchbar value={search} onChange={(e) => setSearch(e.target.value)} />
       <h2 className="mb-6 text-2xl font-bold font-manrope text-black">Browse Music</h2>
       {error && <p className="text-red-400">{error}</p>}
@@ -88,18 +96,20 @@ export default function Home() {
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
         {filteredMusics.map((m) => {
-          const index = musics.indexOf(m);
+          const index = indexById.get(m._id);
+          const isCurrent = currentMusic?._id === m._id;
           return (
             <Link
               key={m._id}
               to={`/music/${m._id}`}
-              state={{ musics, index }}
-              className="active:opacity-70 transition relative"
+              onClick={() => playTrack(musics, index)}
+              className={`active:opacity-70 transition relative ${isCurrent ? "opacity-80" : ""}`}
             >
               <div className="flex flex-row items-center gap-3.5">
                 <img
                   src={m.coverUrl}
                   alt=""
+                  loading="lazy"
                   className="h-16 w-18 object-cover rounded-2xl"
                 />
                 <div className="flex items-start flex-col leading-relaxed flex-1 min-w-0">
@@ -118,14 +128,10 @@ export default function Home() {
           );
         })}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2"></div>
 
       {activeMusic && (
         <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={closeMenu}
-          />
+          <div className="fixed inset-0 z-40" onClick={closeMenu} />
           <div
             className="fixed z-50 w-44 bg-neutral-900 text-white p-2.5 flex flex-col gap-2.5 shadow-xl text-sm rounded-lg border border-neutral-700"
             style={{ top: menuPos.top, left: menuPos.left }}

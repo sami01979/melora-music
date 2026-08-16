@@ -1,7 +1,9 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { PlayerProvider } from "./context/PlayerContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
+import MiniPlayer from "./components/MiniPlayer";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
@@ -16,60 +18,63 @@ function AppLayout() {
   const hideNavbar = location.pathname.startsWith("/music/");
 
   return (
-    <div className="min-h-screen  ">
+    <div className="flex h-100vh flex-col">
       {!hideNavbar && <Navbar />}
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute roles={["user", "admin"]}>
-              <Home />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/upload"
-          element={
-            <ProtectedRoute roles={["admin"]}>
-              <Upload />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/albums"
-          element={
-            <ProtectedRoute roles={["user", "admin"]}>
-              <Albums />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/albums/:albumid"
-          element={
-            <ProtectedRoute roles={["user", "admin"]}>
-              <AlbumDetail />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/create-album"
-          element={
-            <ProtectedRoute roles={["user", "admin"]}>
-              <CreateAlbum />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/music/:musicId"
-          element={
-            <ProtectedRoute roles={["user", "admin"]}>
-              <Musicview />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+      <div className="flex-1 overflow-y-auto overscroll-contain">
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute roles={["user", "admin"]}>
+                <Home />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/upload"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <Upload />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/albums"
+            element={
+              <ProtectedRoute roles={["user", "admin"]}>
+                <Albums />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/albums/:albumid"
+            element={
+              <ProtectedRoute roles={["user", "admin"]}>
+                <AlbumDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/create-album"
+            element={
+              <ProtectedRoute roles={["user", "admin"]}>
+                <CreateAlbum />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/music/:musicId"
+            element={
+              <ProtectedRoute roles={["user", "admin"]}>
+                <Musicview />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </div>
+      {!hideNavbar && <MiniPlayer />}
     </div>
   );
 }
@@ -78,7 +83,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppLayout />
+        <PlayerProvider>
+          <AppLayout />
+        </PlayerProvider>
       </AuthProvider>
     </BrowserRouter>
   );
